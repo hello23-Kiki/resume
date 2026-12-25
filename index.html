@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>肖思雨 · 个人交互作品集</title>
+<style>
+  :root{
+    --bg:#edf2ee; --card:#ffffff; --ink:#3d332c; --brown:#6d5648; --brown-soft:#8a7264;
+    --pink:#f3c6cb; --pink-soft:#fbe6e9; --green:#dbe7df; --cream:#f7f2ea; --line:#e7dfd7;
+    --shadow:0 14px 36px rgba(109,86,72,.14); --radius:28px; --bg-image: url("assets/images/bg.png");
+
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;overflow:hidden}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif;
+    background-color:var(--bg); color:var(--ink); line-height:1.7;
+  }
+  body::before{content:"";position:fixed;inset:0;z-index:-2;background-image:var(--bg-image);background-size:cover;background-position:center}
+  body::after{content:"";position:fixed;inset:0;z-index:-1;background:rgba(237,242,238,.50)}
+
+  /* 顶部导航：高亮当前页 */
+  nav{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(237,242,238,.92);backdrop-filter:blur(10px);border-bottom:1px solid rgba(231,223,215,.6)}
+  .nav-inner{max-width:1000px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--brown)}
+  .nav-links{display:flex;gap:6px;flex-wrap:wrap}
+  .nav-links button{border:none;background:transparent;color:var(--brown-soft);font-size:14px;padding:7px 15px;border-radius:999px;cursor:pointer;transition:.2s}
+  .nav-links button:hover{background:var(--green);color:var(--brown)}
+  .nav-links button.active{background:var(--brown);color:#fff}
+
+  /* 横向页面；页内可竖向滚动 */
+  .deck{height:100%;display:flex;transition:transform .55s cubic-bezier(.22,.8,.35,1)}
+  .slide{width:100vw;height:100vh;min-width:100vw;display:flex;align-items:center;justify-content:center;padding:76px 22px 30px;overflow:hidden}
+  .slide.active{animation:slideIn .45s ease}
+  @keyframes slideIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+  .inner{width:min(960px,92vw);max-height:calc(100vh - 110px);background:linear-gradient(135deg,#f4f9f5 0%,#e5f0e8 45%,#d2e4d8 100%);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:30px 34px;overflow-y:auto}
+  @media (max-width:560px){.inner{padding:22px 20px}.slide{padding:70px 14px 24px}}
+
+  /* 左右切换箭头 */
+  .arrow{
+    position:fixed;top:50%;transform:translateY(-50%);z-index:45;width:46px;height:46px;border-radius:50%;
+    border:1px solid var(--line);background:#fff;color:var(--brown);font-size:22px;cursor:pointer;
+    box-shadow:var(--shadow);transition:.2s;display:flex;align-items:center;justify-content:center;line-height:1;
+  }
+  .arrow:hover{background:var(--brown);color:#fff;transform:translateY(-50%) scale(1.06)}
+  .arrow:disabled{opacity:.35;cursor:not-allowed;transform:translateY(-50%)}
+  .arrow-prev{left:20px}.arrow-next{right:20px}
+  @media (max-width:760px){
+    .arrow{top:auto;bottom:24px;transform:none}
+    .arrow:hover{transform:scale(1.06)}
+    .arrow:disabled{transform:none}
+  }
+
+  .tag{display:inline-flex;align-items:center;gap:6px;background:var(--pink-soft);color:var(--brown);font-size:13px;padding:5px 14px;border-radius:999px;margin-bottom:12px}
+  h1{font-size:32px;color:var(--brown);margin-bottom:12px}
+  h2{font-size:24px;color:var(--brown);margin-bottom:14px}
+  h3{font-size:17px;color:var(--brown)}
+  .desc{color:var(--brown-soft);font-size:15px}
+  .muted{color:var(--brown-soft);font-size:13px}
+
+  /* 首页 */
+  .hero-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:26px;align-items:center}
+  .stats{display:flex;gap:28px;margin-top:22px;flex-wrap:wrap}
+  .stat b{display:block;font-size:24px;color:var(--brown)}
+  .stat span{font-size:13px;color:var(--brown-soft)}
+  .avatar-card{background:var(--cream);border:2px dashed var(--pink);border-radius:26px;padding:26px;display:flex;flex-direction:column;align-items:center;gap:12px}
+  .avatar-photo{width:170px;height:170px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:42px}
+  .scroll-hint{margin-top:22px;display:inline-flex;align-items:center;gap:8px;color:var(--brown-soft);font-size:13px}
+  .scroll-hint .arrow-mini{display:inline-block;animation:moveRight 1.4s infinite}
+  @keyframes moveRight{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
+  @media (max-width:760px){.hero-grid{grid-template-columns:1fr}}
+
+  /* 信息与技能 */
+  .info-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+  .info-item{background:var(--cream);border:1px solid var(--line);border-radius:16px;padding:13px 14px;transition:.2s}
+  .info-item:hover{background:var(--green)}
+  .info-item .k{font-size:12px;color:var(--brown-soft)}
+  .info-item .v{font-size:14px;font-weight:600}
+  .skill-row{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:16px}
+  .skill-group h3{margin-bottom:10px}
+  .chips{display:flex;flex-wrap:wrap;gap:9px}
+  .chip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13px;color:var(--brown);transition:.2s;cursor:default}
+  .chip:hover{background:var(--pink-soft);transform:translateY(-2px)}
+  .chip.soft{background:var(--green)} .chip.course{background:var(--pink-soft)}
+  @media (max-width:760px){.info-grid{grid-template-columns:1fr 1fr}.skill-row{grid-template-columns:1fr}}
+
+  /* 横幅列表 */
+  .banner-list{display:flex;flex-direction:column;gap:16px;margin-top:18px}
+  .banner{
+    display:grid;grid-template-columns:1.12fr .88fr;gap:18px;
+    background:#fff;border:1px solid var(--line);border-radius:22px;padding:20px;align-items:stretch;transition:.2s;
+  }
+  .banner:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(109,86,72,.12)}
+  .banner-text .head{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+  .banner-text .icon{width:38px;height:38px;border-radius:12px;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:19px;flex:none}
+  .banner-text p{font-size:14px;color:var(--brown-soft);margin:10px 0 12px}
+  .tag-list{display:flex;flex-wrap:wrap;gap:7px}
+  .tag-list span{background:var(--cream);border:1px solid var(--line);border-radius:12px;padding:6px 11px;font-size:12px;color:var(--brown)}
+  .banner-media{
+    background:var(--cream);border:1px dashed var(--line);border-radius:18px;min-height:190px;
+    display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;color:var(--brown-soft);transition:.2s;
+  }
+  .banner-media:hover{background:#fff}
+  .banner-media video{width:100%;height:100%;object-fit:cover;border-radius:12px;display:block;background:#000}
+  .banner-media .ph b{display:block;color:var(--brown);font-size:15px;margin-bottom:6px}
+  .banner-media .ph small{display:block;opacity:.85;margin-top:4px}
+  @media (max-width:820px){
+    .banner{grid-template-columns:1fr}
+    .banner-media{min-height:170px}
+  }
+
+  /* 荣誉 + 联系 */
+  .award-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+  .award{background:var(--cream);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;gap:10px;align-items:flex-start;transition:.2s}
+  .award:hover{background:var(--green)}
+  .award .ic{font-size:20px}
+  .award b{display:block;color:var(--brown);font-size:14px}
+  .award span{font-size:12px;color:var(--brown-soft)}
+  .contact-items{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:20px}
+  .contact-item{display:flex;align-items:center;gap:8px;background:var(--cream);border:1px solid var(--line);border-radius:16px;padding:13px 18px;font-size:14px;color:var(--brown);transition:.2s}
+  .contact-item:hover{background:var(--pink-soft)}
+  .contact-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:16px}
+  .btn-cv,.btn-copy{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:999px;border:1px solid var(--line);background:var(--green);color:var(--brown);font-size:14px;font-weight:600;text-decoration:none;cursor:pointer;transition:.2s;font-family:inherit}
+  .btn-cv{background:var(--brown);color:#fff;border-color:var(--brown)}
+  .btn-cv:hover,.btn-copy:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(109,86,72,.14)}
+  @media (max-width:860px){.award-grid{grid-template-columns:1fr 1fr}}
+  @media (max-width:560px){.award-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="brand">🎀 肖思雨 · 作品集</div>
+    <div class="nav-links" id="navLinks">
+      <button data-i="0" class="active">首页</button>
+      <button data-i="1">关于 / 技能</button>
+      <button data-i="2">项目</button>
+      <button data-i="3">作品</button>
+      <button data-i="4">荣誉 / 联系</button>
+    </div>
+  </div>
+</nav>
+
+<button class="arrow arrow-prev" id="prevArrow" aria-label="上一页">‹</button>
+<button class="arrow arrow-next" id="nextArrow" aria-label="下一页">›</button>
+
+<div class="deck" id="deck">
+
+  <!-- 第 1 页：首页 -->
+  <section class="slide active">
+    <div class="inner hero-grid">
+      <div>
+        <span class="tag">🌷 成都理工大学 · 数字媒体技术</span>
+        <h1>肖思雨</h1>
+        <div class="desc" style="font-weight:600;color:var(--brown);margin-bottom:12px">交互媒体 · 计算机图形学 · AI 应用 · 游戏与实时引擎</div>
+        <p class="desc">个人交互作品集，包含关于我与技能、实践项目、软件作品展示、获奖证书及联系方式。可点击顶部导航、左右箭头，或手机左右滑动切换页面。</p>
+        <div class="stats">
+          <div class="stat"><b>3</b><span>实践项目</span></div>
+          <div class="stat"><b>6</b><span>软件方向</span></div>
+          <div class="stat"><b>6</b><span>荣誉证书</span></div>
+        </div>
+        <div class="scroll-hint">点击右侧箭头或滑动切换 <span class="arrow-mini">›</span></div>
+      </div>
+      <div class="avatar-photo" style="
+  background-color: #b7d2c3;
+  background-image: url('assets/images/self.jpg');
+  background-size: cover;
+  background-position: center;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+">
+</div>
+    </div>
+  </section>
+
+  <!-- 第 2 页：关于我 + 技能 -->
+  <section class="slide">
+    <div class="inner">
+      <span class="tag">🍫 ABOUT & SKILLS</span>
+      <h2>关于我与技能</h2>
+      <p class="desc">成都理工大学数字媒体技术专业学生，学习方向覆盖编程、人工智能应用、计算机图形学、游戏开发、三维制作、影像后期与交互媒体。课程与实践中既接触 Python、Java、C++、C 等编程内容，也积累 3D、视觉特效、引擎与实时交互类作品。</p>
+      <div class="info-grid">
+        <div class="info-item"><div class="k">姓名</div><div class="v">肖思雨</div></div>
+        <div class="info-item"><div class="k">学校</div><div class="v">成都理工大学</div></div>
+        <div class="info-item"><div class="k">专业</div><div class="v">数字媒体技术</div></div>
+        <div class="info-item"><div class="k">状态</div><div class="v">在校学生</div></div>
+      </div>
+      <div class="skill-row">
+        <div class="skill-group">
+          <h3>创作软件</h3>
+          <div class="chips">
+            <span class="chip soft">3ds Max</span><span class="chip soft">Photoshop</span><span class="chip soft">After Effects</span>
+            <span class="chip soft">Unity</span><span class="chip soft">UE5</span><span class="chip soft">TouchDesigner</span>
+          </div>
+        </div>
+        <div class="skill-group">
+          <h3>编程与计算机课程</h3>
+          <div class="chips">
+            <span class="chip course">Python</span><span class="chip course">C++</span><span class="chip course">C 语言</span>
+            <span class="chip course">Java</span><span class="chip course">人工智能</span><span class="chip course">计算机图形学</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第 3 页：项目经历 -->
+  <section class="slide">
+    <div class="inner">
+      <span class="tag">💻 PROJECTS</span>
+      <h2>项目经历</h2>
+      <p class="desc">每个项目包含简介、技术标签，以及一个可放置图片或视频的媒体展示位。页面内部可向下滚动查看全部项目。</p>
+      <div class="banner-list">
+
+        <div class="banner">
+          <div class="banner-text">
+            <div class="head"><div class="icon">🤖</div><h3>智能题目生成系统</h3></div>
+            <p>本系统在 IDEA 中开发，接入 DeepSeek 大模型，可根据用户输入的科目、题型、难度等需求智能生成题目。项目涉及需求梳理、功能流程设计、AI 接口对接与生成结果展示，是 AI 应用方向的课程实践。</p>
+            <div class="tag-list"><span>DeepSeek</span><span>AI 应用</span><span>IDEA</span><span>题目生成</span></div>
+          </div>
+          <div class="banner-media">
+            <img src="assets/images/java.png" alt="智能题目生成系统截图" style="width:100%;height:100%;object-fit:cover;">
+        </div>
+
+        </div>
+
+        <div class="banner">
+          <div class="banner-text">
+            <div class="head"><div class="icon">🌳</div><h3>心情树系统</h3></div>
+            <p>心情树系统使用 Python 编写，接入通义千问、DeepSeek 等 AI 模型，围绕情绪记录、心情可视化与智能反馈展开。用户可记录当日心情，系统结合 AI 能力给出互动反馈，体现 AI 与轻量应用结合的实践思路。</p>
+            <div class="tag-list"><span>Python</span><span>通义千问</span><span>DeepSeek</span><span>情绪交互</span></div>
+          </div>
+          <div class="banner-media">
+            <img src="assets/images/tree.png" alt="心情树系统截图" style="width:100%;height:100%;object-fit:cover;">
+          </div>
+        </div>
+
+        <div class="banner">
+          <div class="banner-text">
+            <div class="head"><div class="icon">🖼️</div><h3>3dmax 建模</h3></div>
+            <p>基于 3ds Max 进行三维建模、材质调节与渲染练习，学习多边形建模、UV 展开、灯光布置等流程，尝试搭建场景与模型，熟悉三维作品从白模到渲染出图的完整制作思路，为实时引擎内容创作打下基础。</p>
+            <div class="tag-list"><span>MATLAB</span><span>3dmax</span><span>建模</span><span>渲染</span></div>
+          </div>
+          <div class="banner-media">
+            <img src="assets/images/monkey.png" alt="3dmax建模截图" style="width:100%;height:100%;object-fit:cover;">
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- 第 4 页：软件作品 -->
+  <section class="slide">
+    <div class="inner">
+      <span class="tag">🎨 WORKS</span>
+      <h2>软件作品展示</h2>
+      <p class="desc">每个软件方向单独占一条横幅，包含作品简介和对应的作品视频，点击播放键即可预览，页面内部可向下滚动。</p>
+      <div class="banner-list">
+
+
+        <div class="banner">
+          <div class="banner-text">
+            <div class="head"><div class="icon">🤖</div><h3>AI 问答系统</h3></div>
+            <p>接入大模型接口的智能问答应用，支持多轮对话与上下文保持，围绕知识内容进行检索与生成式回答。完成接口对接、对话流程设计、提示词调整与结果展示界面。</p>
+            <div class="tag-list"><span>大模型接口</span><span>多轮对话</span><span>知识检索</span></div>
+          </div>
+          <div class="banner-media">
+            <video src="assets/videos/ai问答.mp4" controls preload="metadata" playsinline></video>
+          </div>
+        </div>
+
+        <div class="banner">
+          <div class="banner-text">
+            <div class="head"><div class="icon">🎬</div><h3>After Effects · 片头动效复刻</h3></div>
+            <p>以《海绵宝宝》片头为参考的动效复刻练习，使用 After Effects 完成分层合成、关键帧动画、转场节奏与音画对位，练习镜头节奏把控与合成包装。</p>
+            <div class="tag-list"><span>关键帧动画</span><span>分层合成</span><span>音画对位</span></div>
+          </div>
+          <div class="banner-media">
+            <video src="assets/videos/海绵宝宝片头.mp4" controls preload="metadata" playsinline></video>
+          </div>
+        </div>
+
+
+
+        <div class="banner">
+          <div class="banner-text">
+            <div class="head"><div class="icon">📱</div><h3>微信小程序开发</h3></div>
+            <p>独立完成的小程序项目，包含页面结构搭建、组件交互与数据请求，覆盖从界面设计到功能联调的完整流程，练习移动端页面逻辑与用户体验处理。</p>
+            <div class="tag-list"><span>小程序</span><span>页面交互</span><span>数据请求</span></div>
+          </div>
+          <div class="banner-media">
+            <video src="assets/videos/小程序开发.mp4" controls preload="metadata" playsinline></video>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- 第 5 页：荣誉证书 + 联系方式 -->
+  <section class="slide">
+    <div class="inner">
+      <span class="tag">🏅 HONORS & CONTACT</span>
+      <h2>荣誉证书与联系方式</h2>
+      <div class="award-grid">
+        <div class="award"><div class="ic">🏅</div><div><b>全国大学生英语竞赛</b><span>省级三等奖</span></div></div>
+        <div class="award"><div class="ic">📜</div><div><b>2023–2024 学年</b><span>院级优秀学生</span></div></div>
+        <div class="award"><div class="ic">🎖️</div><div><b>2024–2025 学年</b><span>校级优秀学生</span></div></div>
+        <div class="award"><div class="ic">🎖️</div><div><b>2025–2026 学年</b><span>校级优秀学生</span></div></div>
+        <div class="award"><div class="ic">🖥️</div><div><b>Microsoft Office</b><span>计算机二级</span></div></div>
+        <div class="award"><div class="ic">📘</div><div><b>大学英语六级</b><span>512 分</span></div></div>
+      </div>
+      <div class="contact-items">
+        <div class="contact-item">✉️ 2783904696@qq.com</div>
+        <div class="contact-item">📞 17743204697</div>
+      </div>
+      <div class="contact-actions">
+        <a class="btn-cv" href="assets/resume.pdf" download="肖思雨-数字媒体技术-简历.pdf">⬇ 下载简历 PDF</a>
+        <button class="btn-copy" type="button" data-copy="2783904696@qq.com">✉️ 复制邮箱</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  const deck = document.getElementById('deck');
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const navButtons = Array.from(document.querySelectorAll('#navLinks button'));
+  const prevArrow = document.getElementById('prevArrow');
+  const nextArrow = document.getElementById('nextArrow');
+  let cur = 0;
+
+  function go(n){
+    cur = Math.max(0, Math.min(slides.length - 1, n));
+    deck.style.transform = 'translateX(-' + cur * 100 + 'vw)';
+    navButtons.forEach((b,i) => b.classList.toggle('active', i === cur));
+    slides.forEach((s,i) => s.classList.toggle('active', i === cur));
+    prevArrow.disabled = cur === 0;
+    nextArrow.disabled = cur === slides.length - 1;
+  }
+
+  navButtons.forEach(btn => btn.addEventListener('click', () => go(Number(btn.dataset.i))));
+  prevArrow.addEventListener('click', () => go(cur - 1));
+  nextArrow.addEventListener('click', () => go(cur + 1));
+
+  // 手机左右滑动
+  let startX = null, startY = null;
+  deck.addEventListener('touchstart', e => {
+    startX = e.touches[0].clientX; startY = e.touches[0].clientY;
+  }, {passive:true});
+  deck.addEventListener('touchend', e => {
+    if(startX === null) return;
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+    if(Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(cur + (dx < 0 ? 1 : -1));
+    startX = startY = null;
+  }, {passive:true});
+
+  // 键盘左右方向键
+  window.addEventListener('keydown', e => {
+    if(e.key === 'ArrowLeft') go(cur - 1);
+    if(e.key === 'ArrowRight') go(cur + 1);
+  });
+
+  // 复制邮箱
+  document.querySelectorAll('[data-copy]').forEach(btn => {
+    const origin = btn.textContent;
+    btn.addEventListener('click', async () => {
+      try{
+        await navigator.clipboard.writeText(btn.dataset.copy);
+        btn.textContent = '✅ 已复制';
+      }catch(e){
+        btn.textContent = '复制失败，请手动选择';
+      }
+      setTimeout(() => { btn.textContent = origin; }, 1600);
+    });
+  });
+
+  go(0);
+</script>
+</body>
+</html>
